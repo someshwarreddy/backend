@@ -459,3 +459,91 @@ exports.getUserById = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 };
+// Update logged-in user's profile
+
+exports.updateMyProfile = async (req, res) => {
+  try {
+    const { name, email, phone = '' } = req.body;
+
+    // Validate input types and required fields
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      typeof email !== 'string' ||
+      !email.trim() ||
+      typeof phone !== 'string'
+    ) {
+      return res.status(400).json({
+        message: 'Valid name and email are required'
+      });
+    }
+
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPhone = phone.trim();
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({
+        message: 'Please provide a valid email address'
+      });
+    }
+
+    // Get logged-in user's ID
+    const userId = req.user._id;
+
+    // Check whether another user already uses this email
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+      _id: { $ne: userId }
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: 'Email already exists'
+      });
+    }
+
+    // Update logged-in user's profile
+    const user = await User.findByIdAndUpdate(
+      userId,
+      {
+        name: normalizedName,
+        email: normalizedEmail,
+        phone: normalizedPhone
+      },
+      {
+        new: true,
+        runValidators: true,
+        select: '-password'
+      }
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Profile updated successfully',
+      user
+    });
+
+  } catch (err) {
+    // Handle MongoDB unique index errors
+    if (err.code === 11000) {
+      return res.status(409).json({
+        message: 'Email already exists'
+      });
+    }
+
+    console.error('Profile update error:', err);
+
+    return res.status(500).json({
+      message: 'Profile update failed'
+    });
+  }
+};

@@ -9,7 +9,8 @@ const {
   getUserById,
   createUser,
   resendActivation,
-  uploadProfileImage
+  uploadProfileImage,
+  updateMyProfile
 } = require('../controllers/user.controller');
 
 // Get all users (Admin only)
@@ -58,7 +59,12 @@ router.post(
   upload.single('image'),
   uploadProfileImage
 );
-
+// Update logged-in user's profile
+router.put(
+  '/profile',
+  verifyToken,
+  updateMyProfile
+);
 // Get user by ID (Admin or Self, according to controller logic)
 router.get(
   '/:id',

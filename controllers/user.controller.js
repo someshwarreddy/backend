@@ -164,7 +164,7 @@ exports.createUser = async (req, res) => {
 
       emailSent = true;
     } catch (emailError) {
-      console.error('Activation email error:', emailError);
+      console.error('Activation email could not be sent.');
     }
 
     // Never expose the activation token in production.
@@ -339,7 +339,7 @@ exports.resendActivation = async (req, res) => {
       );
 
       if (updateResult.modifiedCount !== 1) {
-        console.error('Email sent, but lock cleanup failed:', id);
+        console.error('Email sent, but activation lock cleanup failed.');
       }
 
       return res.status(200).json({

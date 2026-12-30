@@ -18,9 +18,9 @@ const sendActivationEmail = async ({
     `
   });
 
-  console.log('Activation email preview:', 
-    require('nodemailer').getTestMessageUrl(info)
-  );
+  // console.log('Activation email preview:', 
+  //   require('nodemailer').getTestMessageUrl(info)
+  // );
 
   return info;
 };
